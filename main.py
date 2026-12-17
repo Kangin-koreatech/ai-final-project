@@ -22,6 +22,26 @@ def 읽기(경로):
     return 행들
 
 
+def 시간_변환(원값):
+    """정수 문자열 또는 'HH:MM~HH:MM' 시간 구간을 시간(숫자)으로 바꾼다."""
+    문자열 = 원값.strip()
+    if "~" in 문자열:
+        부분 = 문자열.split("~")
+        if len(부분) != 2:
+            raise ValueError("잘못된 시간 구간 형식")
+        시작시, 시작분 = map(int, 부분[0].strip().split(":"))
+        종료시, 종료분 = map(int, 부분[1].strip().split(":"))
+        if not (0 <= 시작시 <= 23 and 0 <= 시작분 <= 59):
+            raise ValueError("잘못된 시작 시각")
+        if not (0 <= 종료시 <= 23 and 0 <= 종료분 <= 59):
+            raise ValueError("잘못된 종료 시각")
+        차이분 = (종료시 * 60 + 종료분) - (시작시 * 60 + 시작분)
+        if 차이분 < 0:
+            차이분 += 24 * 60
+        return 차이분 // 60 if 차이분 % 60 == 0 else 차이분 / 60
+    return int(문자열)
+
+
 def 정제(행들, 설정):
     """쓸 수 없는 행을 걸러 내고 (날짜, 분류, 수치) 목록으로 바꾼다."""
     남김 = []
@@ -36,7 +56,7 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
+            값 = 시간_변환(원값)
         except ValueError:
             버림["숫자가 아님"] += 1
             continue
